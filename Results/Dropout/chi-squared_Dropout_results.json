@@ -1,0 +1,152 @@
+{
+    "algorithm_name": "Chi-Squared",
+    "dataset_name": "Dropout",
+    "dataset_info": {
+        "file": "dropout.csv",
+        "total_samples": 4424,
+        "train_samples": 3539,
+        "test_samples": 885,
+        "n_features": 36,
+        "n_classes": 3,
+        "class_names": [
+            "Dropout",
+            "Enrolled",
+            "Graduate"
+        ],
+        "class_distribution": {
+            "0": 1421,
+            "1": 794,
+            "2": 2209
+        }
+    },
+    "feature_selection_params": {
+        "method": "SelectKBest with chi2",
+        "k": 25,
+        "k_ratio": 0.7,
+        "preprocessing": "MinMaxScaler for non-negativity"
+    },
+    "svm_params": {
+        "kernel": "linear",
+        "C": 1,
+        "max_iter": 10000,
+        "random_state": 42,
+        "class_weight": "balanced"
+    },
+    "features": {
+        "original_count": 36,
+        "selected_count": 25,
+        "discarded_count": 11,
+        "original": [
+            "Admission grade",
+            "Age at enrollment",
+            "Application mode",
+            "Application order",
+            "Course",
+            "Curricular units 1st sem (approved)",
+            "Curricular units 1st sem (credited)",
+            "Curricular units 1st sem (enrolled)",
+            "Curricular units 1st sem (evaluations)",
+            "Curricular units 1st sem (grade)",
+            "Curricular units 1st sem (without evaluations)",
+            "Curricular units 2nd sem (approved)",
+            "Curricular units 2nd sem (credited)",
+            "Curricular units 2nd sem (enrolled)",
+            "Curricular units 2nd sem (evaluations)",
+            "Curricular units 2nd sem (grade)",
+            "Curricular units 2nd sem (without evaluations)",
+            "Daytime/evening attendance\t",
+            "Debtor",
+            "Displaced",
+            "Educational special needs",
+            "Father's occupation",
+            "Father's qualification",
+            "GDP",
+            "Gender",
+            "Inflation rate",
+            "International",
+            "Marital status",
+            "Mother's occupation",
+            "Mother's qualification",
+            "Nacionality",
+            "Previous qualification",
+            "Previous qualification (grade)",
+            "Scholarship holder",
+            "Tuition fees up to date",
+            "Unemployment rate"
+        ],
+        "selected": [
+            "Admission grade",
+            "Age at enrollment",
+            "Application mode",
+            "Application order",
+            "Curricular units 1st sem (approved)",
+            "Curricular units 1st sem (enrolled)",
+            "Curricular units 1st sem (evaluations)",
+            "Curricular units 1st sem (grade)",
+            "Curricular units 1st sem (without evaluations)",
+            "Curricular units 2nd sem (approved)",
+            "Curricular units 2nd sem (credited)",
+            "Curricular units 2nd sem (enrolled)",
+            "Curricular units 2nd sem (evaluations)",
+            "Curricular units 2nd sem (grade)",
+            "Curricular units 2nd sem (without evaluations)",
+            "Debtor",
+            "Displaced",
+            "Father's occupation",
+            "Gender",
+            "Marital status",
+            "Mother's occupation",
+            "Mother's qualification",
+            "Previous qualification",
+            "Scholarship holder",
+            "Tuition fees up to date"
+        ],
+        "discarded": [
+            "Course",
+            "Curricular units 1st sem (credited)",
+            "Daytime/evening attendance\t",
+            "Educational special needs",
+            "Father's qualification",
+            "GDP",
+            "Inflation rate",
+            "International",
+            "Nacionality",
+            "Previous qualification (grade)",
+            "Unemployment rate"
+        ]
+    },
+    "model_scores": {
+        "Dropout": {
+            "precision": 0.812206572769953,
+            "recall": 0.6091549295774648,
+            "f1-score": 0.6961770623742455,
+            "support": 284.0
+        },
+        "Enrolled": {
+            "precision": 0.38235294117647056,
+            "recall": 0.6540880503144654,
+            "f1-score": 0.48259860788863107,
+            "support": 159.0
+        },
+        "Graduate": {
+            "precision": 0.8625,
+            "recall": 0.7805429864253394,
+            "f1-score": 0.8194774346793349,
+            "support": 442.0
+        },
+        "accuracy": 0.7028248587570621,
+        "macro avg": {
+            "precision": 0.685686504648808,
+            "recall": 0.6812619887724232,
+            "f1-score": 0.6660843683140705,
+            "support": 885.0
+        },
+        "weighted avg": {
+            "precision": 0.7600969314279383,
+            "recall": 0.7028248587570621,
+            "f1-score": 0.7193858649681854,
+            "support": 885.0
+        }
+    },
+    "execution_time_seconds": 0.03
+}

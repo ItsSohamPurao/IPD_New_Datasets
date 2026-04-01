@@ -1,0 +1,155 @@
+{
+    "algorithm_name": "SFS_Forward",
+    "dataset_name": "Dropout",
+    "dataset_info": {
+        "file": "dropout.csv",
+        "total_samples": 4424,
+        "train_samples": 3539,
+        "test_samples": 885,
+        "n_features": 36,
+        "n_classes": 3,
+        "class_names": [
+            "Dropout",
+            "Enrolled",
+            "Graduate"
+        ],
+        "class_distribution": {
+            "0": 1421,
+            "1": 794,
+            "2": 2209
+        }
+    },
+    "feature_selection_params": {
+        "method": "SequentialFeatureSelector (Forward)",
+        "estimator": "LogisticRegression(max_iter=1000, solver='lbfgs')",
+        "direction": "forward",
+        "n_features_to_select": 25,
+        "n_features_ratio": 0.7,
+        "cv": 3,
+        "scoring": "accuracy"
+    },
+    "svm_params": {
+        "kernel": "linear",
+        "C": 1,
+        "max_iter": 10000,
+        "random_state": 42,
+        "class_weight": "balanced"
+    },
+    "features": {
+        "original_count": 36,
+        "selected_count": 25,
+        "discarded_count": 11,
+        "original": [
+            "Admission grade",
+            "Age at enrollment",
+            "Application mode",
+            "Application order",
+            "Course",
+            "Curricular units 1st sem (approved)",
+            "Curricular units 1st sem (credited)",
+            "Curricular units 1st sem (enrolled)",
+            "Curricular units 1st sem (evaluations)",
+            "Curricular units 1st sem (grade)",
+            "Curricular units 1st sem (without evaluations)",
+            "Curricular units 2nd sem (approved)",
+            "Curricular units 2nd sem (credited)",
+            "Curricular units 2nd sem (enrolled)",
+            "Curricular units 2nd sem (evaluations)",
+            "Curricular units 2nd sem (grade)",
+            "Curricular units 2nd sem (without evaluations)",
+            "Daytime/evening attendance\t",
+            "Debtor",
+            "Displaced",
+            "Educational special needs",
+            "Father's occupation",
+            "Father's qualification",
+            "GDP",
+            "Gender",
+            "Inflation rate",
+            "International",
+            "Marital status",
+            "Mother's occupation",
+            "Mother's qualification",
+            "Nacionality",
+            "Previous qualification",
+            "Previous qualification (grade)",
+            "Scholarship holder",
+            "Tuition fees up to date",
+            "Unemployment rate"
+        ],
+        "selected": [
+            "Admission grade",
+            "Age at enrollment",
+            "Application order",
+            "Course",
+            "Curricular units 1st sem (approved)",
+            "Curricular units 1st sem (credited)",
+            "Curricular units 1st sem (enrolled)",
+            "Curricular units 1st sem (grade)",
+            "Curricular units 2nd sem (approved)",
+            "Curricular units 2nd sem (enrolled)",
+            "Curricular units 2nd sem (grade)",
+            "Curricular units 2nd sem (without evaluations)",
+            "Daytime/evening attendance\t",
+            "Debtor",
+            "Educational special needs",
+            "Father's occupation",
+            "Father's qualification",
+            "Gender",
+            "International",
+            "Marital status",
+            "Nacionality",
+            "Previous qualification (grade)",
+            "Scholarship holder",
+            "Tuition fees up to date",
+            "Unemployment rate"
+        ],
+        "discarded": [
+            "Application mode",
+            "Curricular units 1st sem (evaluations)",
+            "Curricular units 1st sem (without evaluations)",
+            "Curricular units 2nd sem (credited)",
+            "Curricular units 2nd sem (evaluations)",
+            "Displaced",
+            "GDP",
+            "Inflation rate",
+            "Mother's occupation",
+            "Mother's qualification",
+            "Previous qualification"
+        ]
+    },
+    "model_scores": {
+        "Dropout": {
+            "precision": 0.8309178743961353,
+            "recall": 0.6056338028169014,
+            "f1-score": 0.7006109979633401,
+            "support": 284.0
+        },
+        "Enrolled": {
+            "precision": 0.39849624060150374,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.4988235294117647,
+            "support": 159.0
+        },
+        "Graduate": {
+            "precision": 0.8640776699029126,
+            "recall": 0.8054298642533937,
+            "f1-score": 0.8337236533957846,
+            "support": 442.0
+        },
+        "accuracy": 0.7163841807909604,
+        "macro avg": {
+            "precision": 0.6978305949668505,
+            "recall": 0.6925767779123205,
+            "f1-score": 0.6777193935902964,
+            "support": 885.0
+        },
+        "weighted avg": {
+            "precision": 0.7697897273234225,
+            "recall": 0.7163841807909604,
+            "f1-score": 0.7308387789819163,
+            "support": 885.0
+        }
+    },
+    "execution_time_seconds": 9.98
+}
