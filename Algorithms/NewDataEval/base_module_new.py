@@ -89,7 +89,7 @@ def load_and_preprocess(dataset_name):
     feature_names = X.columns.tolist()
 
     # Handle target encoding
-    if y_raw.dtype == 'object':
+    if y_raw.dtype == 'object' or y_raw.dtype == 'str' :
         le = LabelEncoder()
         y = le.fit_transform(y_raw)
         class_names = le.classes_.tolist()

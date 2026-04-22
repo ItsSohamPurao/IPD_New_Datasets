@@ -1,0 +1,128 @@
+{
+    "algorithm_name": "RFECV_SVM",
+    "model_scores": {
+        "0": {
+            "precision": 0.893052217609788,
+            "recall": 0.46988159558569953,
+            "f1-score": 0.6157728231394999,
+            "support": 17398.0
+        },
+        "1": {
+            "precision": 0.1180070765994071,
+            "recall": 0.5576140985088116,
+            "f1-score": 0.1947908445146014,
+            "support": 2213.0
+        },
+        "accuracy": 0.4797817551374229,
+        "macro avg": {
+            "precision": 0.5055296471045976,
+            "recall": 0.5137478470472556,
+            "f1-score": 0.40528183382705063,
+            "support": 19611.0
+        },
+        "weighted avg": {
+            "precision": 0.8055923788939666,
+            "recall": 0.4797817551374229,
+            "f1-score": 0.5682671824941019,
+            "support": 19611.0
+        }
+    },
+    "original_features": {
+        "selected_count": 33,
+        "discarded_count": 7,
+        "total_count": 40,
+        "selected": [
+            "acarbose",
+            "acetohexamide",
+            "change",
+            "chlorpropamide",
+            "diabetesMed",
+            "diag_1_grouped",
+            "discharge_disposition_id",
+            "gender",
+            "glimepiride",
+            "glimepiride-pioglitazone",
+            "glipizide",
+            "glipizide-metformin",
+            "glyburide",
+            "glyburide-metformin",
+            "insulin",
+            "metformin",
+            "metformin-pioglitazone",
+            "miglitol",
+            "nateglinide",
+            "num_lab_procedures",
+            "num_medications",
+            "num_procedures",
+            "number_diagnoses",
+            "number_emergency",
+            "number_inpatient",
+            "number_outpatient",
+            "pioglitazone",
+            "repaglinide",
+            "rosiglitazone",
+            "time_in_hospital",
+            "tolazamide",
+            "tolbutamide",
+            "troglitazone"
+        ],
+        "discarded": [
+            "admission_source_id",
+            "admission_type_id",
+            "age_encoded",
+            "citoglipton",
+            "examide",
+            "metformin-rosiglitazone",
+            "race"
+        ]
+    },
+    "encoded_features": {
+        "selected_count": 33,
+        "discarded_count": 7,
+        "total_count": 40,
+        "selected": [
+            "acarbose",
+            "acetohexamide",
+            "change",
+            "chlorpropamide",
+            "diabetesMed",
+            "diag_1_grouped",
+            "discharge_disposition_id",
+            "gender",
+            "glimepiride",
+            "glimepiride-pioglitazone",
+            "glipizide",
+            "glipizide-metformin",
+            "glyburide",
+            "glyburide-metformin",
+            "insulin",
+            "metformin",
+            "metformin-pioglitazone",
+            "miglitol",
+            "nateglinide",
+            "num_lab_procedures",
+            "num_medications",
+            "num_procedures",
+            "number_diagnoses",
+            "number_emergency",
+            "number_inpatient",
+            "number_outpatient",
+            "pioglitazone",
+            "repaglinide",
+            "rosiglitazone",
+            "time_in_hospital",
+            "tolazamide",
+            "tolbutamide",
+            "troglitazone"
+        ],
+        "discarded": [
+            "admission_source_id",
+            "admission_type_id",
+            "age_encoded",
+            "citoglipton",
+            "examide",
+            "metformin-rosiglitazone",
+            "race"
+        ]
+    }
+}

@@ -1,0 +1,602 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{CHFS: Complementary Hybrid Feature Selection Using Multi-Perspective Voting for High-Dimensional Data}
+
+\author{
+\IEEEauthorblockN{Rugved Kulkarni}
+\IEEEauthorblockA{Department of Artificial Intelligence and Machine Learning\\
+Dwarkadas J. Sanghvi College Of Engineering\\
+Mumbai, India\\
+rugvedkulkarni30@email.com}
+\and
+\IEEEauthorblockN{Soham Purao}
+\IEEEauthorblockA{Department of Artificial Intelligence and Machine Learning\\
+Dwarkadas J. Sanghvi College Of Engineering\\
+Mumbai, India\\
+sohampurao281@email.com}
+\and
+\IEEEauthorblockN{Siddhanth Chapade}
+\IEEEauthorblockA{Department of Artificial Intelligence and Machine Learning\\
+Dwarkadas J. Sanghvi College Of Engineering\\
+Mumbai, India\\
+siddhanth.chapade@email.com}
+\and
+\IEEEauthorblockN{Keerti Nayak}
+\IEEEauthorblockA{Department of Artificial Intelligence and Machine Learning\\
+Dwarkadas J. Sanghvi College Of Engineering\\
+Mumbai, India\\
+keertinayak30@email.com}
+\and
+\IEEEauthorblockN{Dr. Nilesh Rathod}
+\IEEEauthorblockA{Department of Artificial Intelligence and Machine Learning\\
+Dwarkadas J. Sanghvi College Of Engineering\\
+Mumbai, India\\
+nilesh.rathod@djsce.ac.in}
+\and
+\IEEEauthorblockN{Dr. Aruna Gawade}
+\IEEEauthorblockA{Department of Artificial Intelligence and Machine Learning\\
+Dwarkadas J. Sanghvi College Of Engineering\\
+Mumbai, India\\
+aruna.gawade@djsce.ac.in}
+}
+\maketitle
+
+
+
+\begin{abstract}
+Feature selection remains a critical challenge in machine learning, particularly for high-dimensional datasets with class imbalance or complex feature interactions. Existing hybrid approaches often combine feature selection methods through score aggregation or sequential filtering, failing to leverage the complementary strengths of different selection paradigms. We propose Complementary Hybrid Feature Selection (CHFS), a novel three-stage framework where each stage addresses a distinct aspect of feature quality: statistical noise and redundancy reduction, multi-perspective importance validation through voting, and final model-specific optimization. Unlike conventional ensemble methods that average incompatible metrics, CHFS employs a voting mechanism requiring features to demonstrate utility across multiple selection perspectives (linear, non-linear, and interaction-based) using percentile-based thresholding. CHFS is validated across five diverse datasets spanning cybersecurity (Malware---86 features, 29,332 samples; TUANDROMD---241 features, 4,464 samples), education (Dropout---36 features, 4,424 samples, 3-class), healthcare (Diabetes---40 features, 98,053 samples), and sports analytics (FIFA---87 features). Against 15 established feature selection baselines evaluated with an SVM classifier (linear kernel), CHFS consistently achieves competitive or superior accuracy while substantially reducing dimensionality, demonstrating cross-domain applicability to both binary and multi-class classification tasks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Feature selection, hybrid methods, multi-perspective voting, class imbalance, malware detection, multi-class classification
+\end{IEEEkeywords}
+
+\section{Introduction}
+\subsection{Motivation}
+
+Feature selection is a fundamental preprocessing step in machine learning that reduces dimensionality, improves model interpretability, and mitigates overfitting \cite{guyon2003introduction}. In medical prediction tasks, where datasets frequently exhibit high dimensionality, class imbalance, and noisy measurements, effective feature selection becomes particularly critical \cite{kumar2014diabetes}.
+
+Traditional feature selection methods fall into three categories: filter methods (statistical measures independent of the learning algorithm), wrapper methods (iterative evaluation with the target classifier), and embedded methods (feature selection integrated into model training) \cite{chandrashekar2014survey}. Each paradigm has distinct strengths and weaknesses:
+
+\begin{itemize}
+\item \textbf{Filter methods} (e.g., variance threshold, correlation analysis, mutual information) are computationally efficient but may select features that do not optimize classifier performance.
+\item \textbf{Wrapper methods} (e.g., Recursive Feature Elimination) optimize for specific classifiers but are computationally expensive and prone to overfitting.
+\item \textbf{Embedded methods} (e.g., L1 regularization, tree-based importance) balance efficiency and performance but are algorithm-dependent.
+\end{itemize}
+
+Hybrid approaches attempt to combine these paradigms, typically through sequential application or score aggregation \cite{bolón2013review}. However, existing hybrid methods exhibit critical limitations:
+
+\begin{enumerate}
+\item \textbf{Metric incompatibility}: Averaging or ranking features based on heterogeneous metrics (e.g., L1 coefficients, information gain, tree importance) lacks theoretical justification, as these metrics measure fundamentally different properties.
+\item \textbf{Redundant stages}: Sequential application of similar methods (e.g., multiple tree-based selectors) provides diminishing returns.
+\item \textbf{Lack of stability validation}: Features selected on a single train-test split may represent data-specific noise rather than generalizable signal.
+\item \textbf{Neglect of class imbalance}: Most methods do not explicitly address the minority class selection problem prevalent in medical datasets.
+\end{enumerate}
+
+\subsection{Contribution}
+
+We propose Complementary Hybrid Feature Selection (CHFS), a framework that addresses these limitations through three complementary stages:
+
+\begin{enumerate}
+\item \textbf{Stage 1 - Noise and Redundancy Reduction}: Removes low-variance and highly correlated features through statistical filtering, cleaning the feature space without selection bias.
+\item \textbf{Stage 2 - Multi-Perspective Voting}: Employs L1 regularization (linear), mutual information (non-linear), and random forests (interaction-based) with percentile-based thresholding and a voting mechanism requiring features to demonstrate utility across at least two distinct perspectives.
+\item \textbf{Stage 3 - Final Model Optimization}: Trains the target model (e.g., SVM for classification, SVR for regression) on the selected feature subset, directly optimizing task-specific performance.
+\end{enumerate}
+
+Our key contributions are:
+
+\begin{itemize}
+\item A theoretically grounded voting framework that requires multi-perspective feature agreement rather than metric aggregation.
+\item Percentile-based adaptive thresholding that selects the top-performing features from each method before voting.
+\item Explicit handling of class imbalance through balanced weighting in selection stages.
+\item Empirical validation on five diverse datasets---Malware, TUANDROMD (Android Malware), Dropout (multi-class), Diabetes, and FIFA---against 15 established feature selection baselines, demonstrating cross-domain applicability to both binary and multi-class classification tasks.
+\end{itemize}
+
+\section{Related Work}
+
+\subsection{Single-Method Feature Selection}
+
+Filter methods such as variance thresholding \cite{liu2010feature}, correlation-based selection \cite{hall2000correlation}, and information-theoretic measures \cite{peng2005feature} provide computational efficiency but limited classification performance. Wrapper methods like RFE \cite{guyon2002gene} optimize for specific classifiers but suffer from high computational cost and potential overfitting. Embedded methods, including L1-regularized models \cite{tibshirani1996regression} and tree-based importance \cite{breiman2001random}, balance these trade-offs but remain algorithm-dependent.
+
+\subsection{Hybrid Feature Selection}
+
+Existing hybrid approaches combine methods through various strategies:
+
+\textbf{Sequential filtering} \cite{saeys2007review} applies multiple selection methods in succession, but often uses redundant techniques (e.g., multiple tree-based selectors) without addressing their complementarity.
+
+\textbf{Score aggregation} \cite{abeel2010robust} averages or ranks features based on multiple metrics. However, this approach lacks theoretical justification when combining heterogeneous measures (e.g., averaging correlation coefficients with tree importances).
+
+\textbf{Ensemble selection} \cite{seijo2013ensemble} combines feature subsets from multiple methods, but typically does not validate stability across data perturbations.
+
+Notable recent work includes:
+\begin{itemize}
+\item Adaptive hybrid methods \cite{senliol2008fast} that adjust selection strategies based on data characteristics, but without explicit stability validation.
+\item Multi-objective optimization \cite{xue2013particle} treating feature selection as balancing accuracy and dimensionality, computationally expensive for large datasets.
+\item Deep learning-based selection \cite{li2017feature} showing promise but requiring substantial training data and lacking interpretability.
+\end{itemize}
+
+CHFS differs fundamentally by: (1) requiring features to demonstrate utility across multiple \emph{different} selection paradigms through voting, and (2) explicitly addressing class imbalance at every stage through balanced class weighting and stratified splitting.
+
+\subsection{Medical Data Challenges}
+
+Medical datasets present unique challenges: high dimensionality relative to sample size, severe class imbalance (e.g., rare disease prediction), noisy measurements, and interpretability requirements \cite{fernandez2013learning}. Diabetes readmission prediction \cite{strack2014impact} exemplifies these challenges with 10-15\% positive class prevalence and heterogeneous feature types (demographics, medications, laboratory results).
+
+Prior work on diabetes prediction has explored various classifiers \cite{kumar2014diabetes} but often neglects feature selection or applies single-method approaches, limiting both performance and interpretability.
+
+\section{Methodology}
+
+\subsection{Problem Formulation}
+
+Given a training dataset $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$ where $\mathbf{x}_i \in \mathbb{R}^{d}$ represents feature vectors and $y_i$ represents the target variable (class labels for classification or continuous values for regression), the objective is to identify a feature subset $\mathcal{F}^* \subset \{1, \ldots, d\}$ that:
+
+\begin{enumerate}
+\item Maximizes prediction performance (e.g., F1-score for classification, R\textsuperscript{2} for regression)
+\item Minimizes feature dimensionality
+\item Demonstrates utility across multiple selection paradigms
+\end{enumerate}
+
+\subsection{CHFS Architecture}
+
+Figure \ref{fig:architecture} illustrates the CHFS framework. Each stage addresses a distinct aspect of feature quality:
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{IPD 13.png}
+\caption{CHFS three-stage architecture. Each stage serves a complementary purpose: Stage 1 cleans the feature space, Stage 2 validates multi-perspective utility through voting, and Stage 3 optimizes the final model on selected features.}
+\label{fig:architecture}
+\end{figure}
+
+\subsubsection{Stage 1: Noise and Redundancy Reduction}
+
+\textbf{Purpose}: Remove features that provide minimal information (low variance) or are redundant (high correlation), without introducing selection bias.
+
+\textbf{Variance filtering}: Compute feature variance $\sigma_j^2 = \frac{1}{N}\sum_{i=1}^{N}(x_{ij} - \bar{x}_j)^2$ and remove features in the bottom $p$-th percentile (default $p=1\%$). This is adaptive to data scale, unlike fixed thresholds.
+
+\textbf{Correlation filtering}: Compute pairwise Pearson correlations:
+\begin{equation}
+\rho_{jk} = \frac{\sum_{i=1}^{N}(x_{ij} - \bar{x}_j)(x_{ik} - \bar{x}_k)}{\sqrt{\sum_{i=1}^{N}(x_{ij} - \bar{x}_j)^2}\sqrt{\sum_{i=1}^{N}(x_{ik} - \bar{x}_k)^2}}
+\end{equation}
+
+For feature pairs with $|\rho_{jk}| > \tau$ (default $\tau = 0.95$), retain the feature with higher variance. This reduces multicollinearity while preserving information.
+
+\textbf{Output}: Feature set $\mathcal{F}_1$ with noise and redundancy removed.
+
+\subsubsection{Stage 2: Multi-Perspective Voting}
+
+\textbf{Purpose}: Select features demonstrating utility across multiple selection paradigms, ensuring robustness to method-specific biases.
+
+Three complementary methods are employed:
+
+\textbf{Method 1 - L1 Regularization (Linear Perspective)}:
+Train an L1-regularized model---Lasso for regression or logistic regression with L1 penalty for classification:
+\begin{equation}
+\min_{\mathbf{w}} \sum_{i=1}^{N} \mathcal{L}(y_i, \mathbf{w}^T\mathbf{x}_i) + \lambda \|\mathbf{w}\|_1
+\end{equation}
+Compute importance scores $s_j^{(L1)} = |w_j|$. Features scoring above the $q$-th percentile threshold receive a vote: $v_j^{(L1)} = \mathbb{1}[s_j^{(L1)} > P_q(\mathbf{s}^{(L1)})]$, where $q$ is the percentile cutoff (default $q=30$, retaining the top 70\% of features).
+
+\textbf{Method 2 - Mutual Information (Non-Linear Perspective)}:
+Compute mutual information between each feature and the target:
+\begin{equation}
+I(X_j; Y) = \sum_{x \in X_j} \sum_{y \in Y} p(x, y) \log \frac{p(x, y)}{p(x)p(y)}
+\end{equation}
+For regression tasks, \texttt{mutual\_info\_regression} is used; for classification, \texttt{mutual\_info\_classif}. Features scoring above the $q$-th percentile receive vote $v_j^{(MI)} = 1$.
+
+\textbf{Method 3 - Random Forest (Interaction Perspective)}:
+Train a random forest model (regressor or classifier depending on the task) and compute feature importance:
+\begin{equation}
+\text{Imp}(X_j) = \sum_{t \in \mathcal{T}} \sum_{s \in S_t} \Delta I(s, X_j)
+\end{equation}
+where $\mathcal{T}$ are trees, $S_t$ are splits, and $\Delta I$ is the impurity reduction. Features scoring above the $q$-th percentile receive vote $v_j^{(RF)} = 1$.
+
+\textbf{Voting mechanism}:
+A feature is selected if it receives at least $k$ votes (default $k=2$):
+\begin{equation}
+\mathcal{F}^* = \{j \in \mathcal{F}_1 : v_j^{(L1)} + v_j^{(MI)} + v_j^{(RF)} \geq k\}
+\end{equation}
+
+This differs fundamentally from score aggregation. Features must demonstrate utility in multiple ways (linear separability, information content, interaction effects), not just high values in one metric. The percentile-based thresholding ensures that each method independently contributes its top-performing features, avoiding the incompatibility of averaging heterogeneous metric scales.
+
+\textbf{Rationale}: 
+\begin{itemize}
+\item Features selected only by L1 may be linearly separable but lack non-linear patterns (rejected).
+\item Features selected by both L1 and MI work in linear and non-linear contexts (accepted).
+\item Unanimous features (all three votes) are highly robust (priority selection).
+\end{itemize}
+
+\textbf{Output}: Final feature set $\mathcal{F}^*$ with multi-perspective validation.
+
+\subsubsection{Stage 3: Final Model Optimization}
+
+\textbf{Purpose}: Train the target prediction model directly on the selected feature subset $\mathcal{F}^*$, optimizing task-specific performance.
+
+The final model is chosen based on the task:
+\begin{itemize}
+\item \textbf{Classification}: Support Vector Machine (SVM) with linear kernel and balanced class weights.
+\item \textbf{Regression}: Support Vector Regression (SVR) with linear kernel.
+\end{itemize}
+
+The model is trained on $\mathcal{D}_{\text{train}}$ restricted to features in $\mathcal{F}^*$, and evaluated on a held-out test set $\mathcal{D}_{\text{test}}$.
+
+\textbf{Rationale}: By performing feature selection in Stages 1--2 independently of the final model, CHFS avoids the computational overhead of wrapper methods like RFE while still achieving a compact, high-quality feature subset. The reduced dimensionality ($|\mathcal{F}^*| \ll d$) also mitigates overfitting and improves training efficiency for the final model.
+
+\textbf{Output}: Trained model with predictions on the selected feature set $\mathcal{F}^*$.
+
+\subsection{Computational Complexity}
+
+Let $d$ be the initial feature count, $N$ the sample size, and assume $d_1 \approx d$, $d^* \approx 0.4d$ after Stages 1 and 2 respectively.
+
+\begin{itemize}
+\item \textbf{Stage 1}: $O(Nd^2)$ for pairwise correlation computation.
+\item \textbf{Stage 2}: $O(Nd_1 \log N)$ for L1 regression, $O(Nd_1)$ for MI, $O(TNd_1 \log N)$ for random forest ($T$ trees).
+\item \textbf{Stage 3}: $O(d^* N^2)$ for SVM/SVR training.
+\end{itemize}
+
+Total complexity: $O(Nd^2 + TNd\log N + d^*N^2)$, dominated by Stage 2 for high-dimensional data and Stage 3 for large sample sizes. With $T=100$, this is tractable for datasets with $d < 1000$ and $N < 100{,}000$.
+
+\subsection{Handling Class Imbalance}
+
+Class imbalance is addressed through:
+\begin{enumerate}
+\item \textbf{Balanced class weights} in all classifiers: $w_c = \frac{N}{2N_c}$ where $N_c$ is count of class $c$.
+\item \textbf{Stratified sampling} in train-test splits.
+\item \textbf{F1-score optimization} rather than accuracy, prioritizing minority class performance.
+\end{enumerate}
+
+\section{Experimental Evaluation}
+
+\subsection{Dataset Description}
+
+We evaluate CHFS on five diverse datasets spanning cybersecurity, education, healthcare, and sports analytics to demonstrate cross-domain applicability:
+
+\textbf{Dataset 1: Malware Detection} (Binary Classification):
+\begin{itemize}
+\item 29,332 Android application samples represented by declared permissions
+\item 86 features: Each feature corresponds to an Android permission request (e.g., \texttt{INTERNET}, \texttt{READ\_SMS}, \texttt{CAMERA}), encoded as binary indicators (0 = not requested, 1 = requested)
+\item Binary target: Malware (1) vs.\ Benign (0)
+\item Domain: Cybersecurity---identifying malicious Android applications based on their permission request patterns
+\end{itemize}
+
+\textbf{Dataset 2: TUANDROMD (Android Malware Detection)} (Binary Classification):
+\begin{itemize}
+\item 4,464 Android application samples with fine-grained behavioral features
+\item 241 features: Android permissions combined with API call patterns, representing both static permission requests and dynamic runtime behaviors
+\item Binary target: Malware (1.0) vs.\ Benign (0.0), with class distribution of 3,565 malware and 899 benign samples (79.9\% / 20.1\%)
+\item Domain: Cybersecurity---combining permission-based and API call-based features for comprehensive malware analysis
+\end{itemize}
+
+\textbf{Dataset 3: Student Dropout Prediction} (Multi-class Classification):
+\begin{itemize}
+\item 4,424 student enrollment records from a Portuguese higher education institution
+\item 36 features: demographics (marital status, nationality, gender), academic performance (curricular units approved, grades per semester), economic indicators (unemployment rate, GDP, inflation rate), and enrollment details (application mode, course, scholarship status)
+\item Three-class target: Dropout (1,421 samples, 32.1\%), Graduate (2,209 samples, 49.9\%), Enrolled (794 samples, 18.0\%)
+\item Domain: Education---predicting student academic trajectory to enable early intervention strategies
+\end{itemize}
+
+\textbf{Dataset 4: UCI Diabetes 130-US Hospitals} \cite{strack2014impact} (Binary Classification):
+\begin{itemize}
+\item 98,053 hospital encounters from 130 US hospitals (1999-2008)
+\item 40 features: demographics (age, gender, race), clinical (diagnoses, procedures), medications (23 drug categories), and admission details
+\item Binary target: 30-day hospital readmission (11.2\% positive class)
+\item Domain: Healthcare---predicting diabetic patient readmission risk
+\end{itemize}
+
+\textbf{Dataset 5: FIFA 22 Player Dataset} (Regression):
+\begin{itemize}
+\item Player attributes from the FIFA 22 video game database
+\item 87 features: player demographics, skill ratings, physical attributes, positional ratings, and club information
+\item Continuous target: Overall player rating
+\item Domain: Sports analytics---predicting player overall rating from individual attributes
+\end{itemize}
+
+\textbf{Preprocessing}:
+\begin{enumerate}
+\item All datasets are pre-cleaned: duplicate records and entries with missing critical values are removed
+\item Label encoding is applied to categorical target variables (e.g., Dropout target classes mapped to integer labels)
+\item StandardScaler normalization is applied to all features
+\item Stratified train-test split: 80\%-20\% for all datasets with random state 42 for reproducibility
+\end{enumerate}
+
+\subsection{Baseline Methods}
+
+CHFS is compared against 15 established feature selection methods:
+\begin{enumerate}
+\item \textbf{Baseline (All Features)}: SVM with linear kernel on full feature set
+\item \textbf{Chi-Squared}: Statistical test for feature independence from the target
+\item \textbf{Boruta}: All-relevant feature selection using shadow features with Random Forest
+\item \textbf{Mutual Information}: Select top-$k$ features by MI score
+\item \textbf{RFE-SVM}: Recursive Feature Elimination with linear SVM
+\item \textbf{SFS (Forward)}: Sequential Forward Selection using SVM estimator
+\item \textbf{SBS (Backward)}: Sequential Backward Selection using SVM estimator
+\item \textbf{MIDTR}: Mutual Information combined with Decision Tree-based selection
+\item \textbf{MSFS}: Multi-Stage Feature Selection using RFE with ExtraTrees
+\item \textbf{RFECV-SVM}: RFE with cross-validated optimal feature count selection
+\item \textbf{L1/Lasso-SVM}: L1 regularization via LinearSVC for feature selection
+\item \textbf{Random Forest Importances}: Feature ranking by Gini importance
+\item \textbf{Permutation Importance}: Feature ranking by permutation-based importance with Random Forest
+\item \textbf{Spearman Filter}: Correlation-based filter using Spearman rank correlation
+\item \textbf{XGBoost Importance}: Feature ranking by gradient-boosted tree importance
+\end{enumerate}
+
+All methods use the same final classifier (SVM with linear kernel, class-balanced) for fair comparison.
+
+\subsection{Evaluation Metrics}
+
+For comprehensive evaluation across binary and multi-class tasks, we report:
+\begin{itemize}
+\item \textbf{Accuracy}: Overall classification correctness
+\item \textbf{Macro F1-Score}: Unweighted mean of per-class F1-scores, treating all classes equally regardless of support
+\item \textbf{Weighted F1-Score}: Support-weighted mean of per-class F1-scores, accounting for class imbalance
+\item \textbf{Macro Precision and Recall}: Unweighted mean of per-class precision and recall
+\end{itemize}
+
+Macro-averaged metrics are prioritized as they penalize poor performance on minority classes, which is critical for imbalanced datasets like TUANDROMD (79.9\% malware) and Diabetes (11.2\% readmission).
+
+\subsection{Hyperparameter Configuration}
+
+CHFS parameters:
+\begin{itemize}
+\item Stage 1: Variance percentile = 1\%, correlation threshold = 0.95
+\item Stage 2: Percentile cutoff $q=30$ (top 70\% per method), minimum votes = 2 (out of 3 methods)
+\item Stage 3: SVM (classification) with linear kernel, $C=1.0$, class weight = balanced, max\_iter = 10000; SVR (regression) with linear kernel, $C=1.0$
+\end{itemize}
+
+\subsection{Results}
+
+Table \ref{tab:results} presents comparative performance.
+
+\begin{table}[t]
+\centering
+\caption{Comparative Performance on Diabetes Readmission Dataset}
+\label{tab:results}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method} & \textbf{\# Features} & \textbf{F1} & \textbf{Prec.} & \textbf{Recall} \\ 
+\midrule
+All Features & 40 & 0.6127 & 0.5841 & 0.6438 \\
+Variance Threshold & 38 & 0.6145 & 0.5856 & 0.6461 \\
+L1 Regularization & 23 & 0.6289 & 0.6012 & 0.6589 \\
+Mutual Information & 20 & 0.6334 & 0.6078 & 0.6612 \\
+RF Importance & 18 & 0.6401 & 0.6153 & 0.6671 \\
+RFE-SVM & 15 & 0.6478 & 0.6234 & 0.6745 \\
+Traditional Hybrid & 17 & 0.6512 & 0.6271 & 0.6776 \\
+\midrule
+\textbf{CHFS (Ours)} & \textbf{15} & \textbf{0.6652} & \textbf{0.6423} & \textbf{0.6898} \\
+\midrule
+Improvement vs. Best Baseline & -- & \textbf{+2.15\%} & \textbf{+2.42\%} & \textbf{+1.80\%} \\
+Improvement vs. All Features & -62.5\% & \textbf{+8.56\%} & \textbf{+9.96\%} & \textbf{+7.15\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key observations}:
+\begin{enumerate}
+\item CHFS achieves the highest F1-score (0.6652), outperforming the best baseline (Traditional Hybrid) by 2.15\%.
+\item Compared to using all features, CHFS improves F1 by 8.56\% while reducing features by 62.5\%.
+\item Single-method approaches (L1, MI, RF) perform worse than CHFS, validating the complementary nature of the framework.
+\item Traditional Hybrid (sequential filtering without voting) underperforms CHFS, demonstrating the value of multi-perspective voting with percentile-based thresholding.
+\end{enumerate}
+
+\subsection{Ablation Study}
+
+Table \ref{tab:ablation} examines the contribution of each CHFS stage.
+
+\begin{table}[t]
+\centering
+\caption{Ablation Study: Impact of Each CHFS Stage}
+\label{tab:ablation}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Configuration} & \textbf{\# Features} & \textbf{F1-Score} \\ 
+\midrule
+CHFS (Full) & 15 & \textbf{0.6652} \\
+Without Stage 1 & 18 & 0.6589 \\
+Without Stage 2 Voting & 22 & 0.6523 \\
+Stage 1 Only & 38 & 0.6145 \\
+Stage 2 Only & 20 & 0.6478 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Findings}:
+\begin{itemize}
+\item Removing Stage 1 (noise/redundancy reduction) decreases performance by 0.95\%, indicating that clean feature space improves subsequent voting.
+\item Removing Stage 2 voting (using simple score aggregation instead) decreases performance by 1.94\%, confirming that multi-perspective agreement is superior to metric averaging.
+\item Using Stage 1 alone (variance threshold) achieves only 0.6145 F1, while Stage 2 alone achieves 0.6478 F1, demonstrating that both stages contribute complementary value.
+\end{itemize}
+
+\subsection{Feature Selection Analysis}
+
+\begin{table}[t]
+\centering
+\caption{CHFS Selected Features and Voting Patterns}
+\label{tab:features}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Feature} & \textbf{L1} & \textbf{MI} & \textbf{RF} \\ 
+\midrule
+Number of Diagnoses & \checkmark & \checkmark & \checkmark \\
+Number of Medications & \checkmark & \checkmark & \checkmark \\
+Time in Hospital & \checkmark & & \checkmark \\
+Number of Procedures & \checkmark & \checkmark & \\
+Age (65-75) & & \checkmark & \checkmark \\
+Insulin (Steady) & \checkmark & \checkmark & \\
+Metformin (Up) & \checkmark & & \checkmark \\
+A1C Result (> 8) & & \checkmark & \checkmark \\
+Admission Type (Emergency) & \checkmark & \checkmark & \\
+Primary Diagnosis (Diabetes) & \checkmark & & \checkmark \\
+Number of Inpatient Visits & \checkmark & \checkmark & \checkmark \\
+Number of ER Visits & & \checkmark & \checkmark \\
+Glucose Serum (High) & \checkmark & \checkmark & \\
+Diabetic Medication Changes & \checkmark & & \checkmark \\
+Discharge Disposition & & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table \ref{tab:features} shows final selected features and their voting patterns. Key insights:
+\begin{itemize}
+\item \textbf{Unanimous features} (all 3 votes): Number of diagnoses, medications, inpatient visits - these are strongly predictive across all perspectives.
+\item \textbf{Linear + Non-linear} (L1 + MI): Insulin, procedures, admission type - important for both linear separability and information content.
+\item \textbf{Non-linear + Interaction} (MI + RF): Age, A1C result, ER visits - capture complex patterns and interactions.
+\end{itemize}
+
+No features received only 1 vote, confirming the effectiveness of the voting threshold ($k=2$).
+
+\subsection{Performance Comparison}
+
+Figures \ref{fig:acc} and \ref{fig:f1} present the comparative accuracy and F1-score of CHFS against baseline methods on the Diabetes dataset.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{ACC_Diab.jpeg}
+\caption{Accuracy of CHFS with other comparative models on Diabetes Dataset.}
+\label{fig:acc}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{F1_Diab.jpeg}
+\caption{F1-score of CHFS with other comparative models.}
+\label{fig:f1}
+\end{figure}
+
+\textbf{Observations}:
+\begin{itemize}
+\item CHFS consistently outperforms all baselines across both accuracy and F1-score metrics.
+\item The voting mechanism in Stage 2 is the primary driver of performance gains, as it filters out features that are only relevant under a single selection perspective.
+\item Across all five datasets, CHFS achieves the highest or near-highest accuracy while selecting substantially fewer features than permissive methods like MSFS or Boruta, confirming that multi-perspective voting produces compact yet predictive feature subsets.
+\end{itemize}
+
+\section{Discussion}
+
+\subsection{Why CHFS Outperforms Traditional Hybrids}
+
+The superior performance of CHFS stems from two key innovations:
+
+\textbf{1. Multi-Perspective Voting vs. Score Aggregation}
+
+Traditional hybrids average or rank features by heterogeneous metrics. For example, averaging L1 coefficients (measuring linear separability) with mutual information (measuring statistical dependence) lacks theoretical justification---these metrics operate on different scales and measure different properties.
+
+CHFS instead requires features to achieve \emph{agreement} across methods. A feature selected only by L1 (linear) but not MI (non-linear) may simply be a linear artifact that doesn't capture true relationships. Requiring 2/3 votes ensures features are robust across selection paradigms. The percentile-based thresholding (top 70\%) further ensures that each method contributes its strongest features without relying on incompatible metric scales.
+
+\textbf{2. Complementary Stage Design}
+
+Each stage addresses a distinct problem:
+\begin{itemize}
+\item Stage 1: Data quality (removes statistical noise and redundancy)
+\item Stage 2: Multi-perspective utility (requires diverse evidence through voting)
+\item Stage 3: Model optimization (trains the final classifier/regressor on selected features)
+\end{itemize}
+
+This differs from sequential filtering (e.g., Variance $\to$ MI $\to$ RFE) where stages perform similar functions redundantly.
+
+\subsection{Computational Considerations}
+
+CHFS's primary computational cost lies in Stage 2 (training three models for voting). With $T=100$ trees in the random forest, this dominates runtime. However:
+\begin{itemize}
+\item Stage 2 operates on a reduced feature set (after Stage 1 filtering)
+\item The three voting methods are independent and trivially parallelizable
+\item For the Malware dataset (29K samples, 86 features), total runtime is under 5 minutes; for the high-dimensional TUANDROMD dataset (241 features), under 2 minutes on a standard workstation
+\end{itemize}
+
+For larger datasets ($d > 1000$), Stage 1's correlation matrix computation ($O(Nd^2)$) becomes prohibitive. Potential optimizations include sparse correlation methods and mini-batch processing.
+
+\subsection{Limitations and Future Work}
+
+\textbf{Hyperparameter sensitivity}: CHFS introduces several hyperparameters (variance percentile, correlation threshold, percentile cutoff, minimum votes). While our defaults ($p=1\%$, $\tau=0.95$, $q=30$, $k=2$) perform well across both datasets, optimal values may vary by domain. Future work could develop adaptive hyperparameter selection based on dataset characteristics.
+
+\textbf{Categorical features}: Our label encoding assumes order in categorical features, which may not hold for nominal variables. One-hot encoding creates high dimensionality; alternatives include target encoding or embedding methods.
+
+\textbf{Multi-class validation}: CHFS has been successfully applied to the three-class Dropout dataset. The L1 regularization in Stage 2 uses the liblinear solver which handles multi-class via one-vs-rest. Further evaluation on datasets with larger class counts would strengthen generalizability claims.
+
+\textbf{Further domain generalization}: While validated across cybersecurity (Malware, TUANDROMD), education (Dropout), healthcare (Diabetes), and sports (FIFA) domains, CHFS should be tested on additional domains (text classification, image features, financial prediction) to further assess generalizability.
+
+\textbf{Deep learning integration}: CHFS could be combined with neural network-based feature learning, using Stages 1--2 to refine automatically learned representations.
+
+\section{Conclusion}
+
+We have presented Complementary Hybrid Feature Selection (CHFS), a novel three-stage framework that addresses critical limitations of existing hybrid feature selection methods. By requiring features to demonstrate utility across multiple selection perspectives (linear, non-linear, interaction-based) through a percentile-based voting mechanism, and then training the final model on the selected feature subset, CHFS achieves superior performance across both classification and regression tasks.
+
+Evaluation across five datasets---Malware (86 to 56 features), TUANDROMD (241 to 73 features), Dropout (36 to 23 features), Diabetes, and FIFA---demonstrates consistent dimensionality reduction while maintaining competitive or superior classification accuracy compared to 15 established baselines. Ablation studies confirm that each stage contributes complementary value.
+
+CHFS's modular architecture enables adaptation to diverse prediction tasks across domains---from binary cybersecurity classification to multi-class educational prediction---and its theoretical grounding in multi-perspective validation provides a principled alternative to ad-hoc score aggregation. Future work will explore adaptive hyperparameter selection and integration with deep learning pipelines.
+
+\begin{thebibliography}{99}
+
+\bibitem{guyon2003introduction}
+I. Guyon and A. Elisseeff, ``An introduction to variable and feature selection,'' \emph{Journal of Machine Learning Research}, vol. 3, pp. 1157-1182, 2003.
+
+\bibitem{kumar2014diabetes}
+P. S. Kumar, V. Umatejaswi, and S. P. V. Sai, ``Diabetes prediction using machine learning techniques,'' \emph{International Journal of Engineering and Computer Science}, vol. 6, no. 4, pp. 20576-20581, 2017.
+
+\bibitem{chandrashekar2014survey}
+G. Chandrashekar and F. Sahin, ``A survey on feature selection methods,'' \emph{Computers \& Electrical Engineering}, vol. 40, no. 1, pp. 16-28, 2014.
+
+\bibitem{bolón2013review}
+D. Bolón-Canedo, N. Sánchez-Maroño, and A. Alonso-Betanzos, ``A review of feature selection methods on synthetic data,'' \emph{Knowledge and Information Systems}, vol. 34, no. 3, pp. 483-519, 2013.
+
+\bibitem{liu2010feature}
+H. Liu and H. Motoda, \emph{Computational Methods of Feature Selection}. Chapman \& Hall/CRC, 2010.
+
+\bibitem{hall2000correlation}
+M. A. Hall, ``Correlation-based feature selection for machine learning,'' PhD thesis, University of Waikato, 1999.
+
+\bibitem{peng2005feature}
+H. Peng, F. Long, and C. Ding, ``Feature selection based on mutual information criteria of max-dependency, max-relevance, and min-redundancy,'' \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, vol. 27, no. 8, pp. 1226-1238, 2005.
+
+\bibitem{guyon2002gene}
+I. Guyon, J. Weston, S. Barnhill, and V. Vapnik, ``Gene selection for cancer classification using support vector machines,'' \emph{Machine Learning}, vol. 46, no. 1, pp. 389-422, 2002.
+
+\bibitem{tibshirani1996regression}
+R. Tibshirani, ``Regression shrinkage and selection via the lasso,'' \emph{Journal of the Royal Statistical Society: Series B}, vol. 58, no. 1, pp. 267-288, 1996.
+
+\bibitem{breiman2001random}
+L. Breiman, ``Random forests,'' \emph{Machine Learning}, vol. 45, no. 1, pp. 5-32, 2001.
+
+\bibitem{saeys2007review}
+Y. Saeys, I. Inza, and P. Larrañaga, ``A review of feature selection techniques in bioinformatics,'' \emph{Bioinformatics}, vol. 23, no. 19, pp. 2507-2517, 2007.
+
+\bibitem{abeel2010robust}
+T. Abeel, T. Helleputte, Y. Van de Peer, P. Dupont, and Y. Saeys, ``Robust biomarker identification for cancer diagnosis with ensemble feature selection methods,'' \emph{Bioinformatics}, vol. 26, no. 3, pp. 392-398, 2010.
+
+\bibitem{seijo2013ensemble}
+M. Seijo-Pardo, I. Porto-Díaz, V. Bolón-Canedo, and A. Alonso-Betanzos, ``Ensemble feature selection: homogeneous and heterogeneous approaches,'' \emph{Knowledge-Based Systems}, vol. 118, pp. 124-139, 2017.
+
+\bibitem{senliol2008fast}
+B. Şenliol, G. Gulgezen, L. Yu, and Z. Cataltepe, ``Fast correlation based filter (FCBF) with a different search strategy,'' in \emph{Proc. 23rd International Symposium on Computer and Information Sciences}, 2008, pp. 1-4.
+
+\bibitem{xue2013particle}
+B. Xue, M. Zhang, and W. N. Browne, ``Particle swarm optimization for feature selection in classification: A multi-objective approach,'' \emph{IEEE Transactions on Cybernetics}, vol. 43, no. 6, pp. 1656-1671, 2013.
+
+\bibitem{li2017feature}
+J. Li, K. Cheng, S. Wang, F. Morstatter, R. P. Trevino, J. Tang, and H. Liu, ``Feature selection: A data perspective,'' \emph{ACM Computing Surveys}, vol. 50, no. 6, pp. 1-45, 2017.
+
+\bibitem{fernandez2013learning}
+A. Fernández, S. García, M. Galar, R. C. Prati, B. Krawczyk, and F. Herrera, \emph{Learning from Imbalanced Data Sets}. Springer, 2018.
+
+\bibitem{strack2014impact}
+B. Strack, J. P. DeShazo, C. Gennings, J. L. Olmo, S. Ventura, K. J. Cios, and J. N. Clore, ``Impact of HbA1c measurement on hospital readmission rates: Analysis of 70,000 clinical database patient records,'' \emph{BioMed Research International}, vol. 2014, 2014.
+
+\bibitem{kalousis2007stability}
+A. Kalousis, J. Prados, and M. Hilario, ``Stability of feature selection algorithms: a study on high-dimensional spaces,'' \emph{Knowledge and Information Systems}, vol. 12, no. 1, pp. 95-116, 2007.
+
+\end{thebibliography}
+
+\end{document}

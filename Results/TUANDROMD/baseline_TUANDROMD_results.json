@@ -3,6 +3,7 @@
     "dataset_name": "TUANDROMD",
     "dataset_info": {
         "file": "cleaned_TUANDROMD.csv",
+        "task": "classification",
         "total_samples": 4464,
         "train_samples": 3571,
         "test_samples": 893,

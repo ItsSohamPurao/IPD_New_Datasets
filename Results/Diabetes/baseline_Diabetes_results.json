@@ -1,0 +1,150 @@
+{
+    "algorithm_name": "Baseline",
+    "dataset_name": "Diabetes",
+    "dataset_info": {
+        "file": "cleaned_diabetes.csv",
+        "task": "classification",
+        "total_samples": 98053,
+        "train_samples": 78442,
+        "test_samples": 19611,
+        "n_features": 40,
+        "n_classes": 2,
+        "class_names": [
+            "0",
+            "1"
+        ],
+        "class_distribution": {
+            "0": 86987,
+            "1": 11066
+        }
+    },
+    "feature_selection_params": {
+        "method": "None (Baseline)",
+        "description": "All features used"
+    },
+    "svm_params": {
+        "kernel": "linear",
+        "C": 1,
+        "max_iter": 10000,
+        "random_state": 42,
+        "class_weight": "balanced"
+    },
+    "features": {
+        "original_count": 40,
+        "selected_count": 40,
+        "discarded_count": 0,
+        "original": [
+            "acarbose",
+            "acetohexamide",
+            "admission_source_id",
+            "admission_type_id",
+            "age_encoded",
+            "change",
+            "chlorpropamide",
+            "citoglipton",
+            "diabetesMed",
+            "diag_1_grouped",
+            "discharge_disposition_id",
+            "examide",
+            "gender",
+            "glimepiride",
+            "glimepiride-pioglitazone",
+            "glipizide",
+            "glipizide-metformin",
+            "glyburide",
+            "glyburide-metformin",
+            "insulin",
+            "metformin",
+            "metformin-pioglitazone",
+            "metformin-rosiglitazone",
+            "miglitol",
+            "nateglinide",
+            "num_lab_procedures",
+            "num_medications",
+            "num_procedures",
+            "number_diagnoses",
+            "number_emergency",
+            "number_inpatient",
+            "number_outpatient",
+            "pioglitazone",
+            "race",
+            "repaglinide",
+            "rosiglitazone",
+            "time_in_hospital",
+            "tolazamide",
+            "tolbutamide",
+            "troglitazone"
+        ],
+        "selected": [
+            "acarbose",
+            "acetohexamide",
+            "admission_source_id",
+            "admission_type_id",
+            "age_encoded",
+            "change",
+            "chlorpropamide",
+            "citoglipton",
+            "diabetesMed",
+            "diag_1_grouped",
+            "discharge_disposition_id",
+            "examide",
+            "gender",
+            "glimepiride",
+            "glimepiride-pioglitazone",
+            "glipizide",
+            "glipizide-metformin",
+            "glyburide",
+            "glyburide-metformin",
+            "insulin",
+            "metformin",
+            "metformin-pioglitazone",
+            "metformin-rosiglitazone",
+            "miglitol",
+            "nateglinide",
+            "num_lab_procedures",
+            "num_medications",
+            "num_procedures",
+            "number_diagnoses",
+            "number_emergency",
+            "number_inpatient",
+            "number_outpatient",
+            "pioglitazone",
+            "race",
+            "repaglinide",
+            "rosiglitazone",
+            "time_in_hospital",
+            "tolazamide",
+            "tolbutamide",
+            "troglitazone"
+        ],
+        "discarded": []
+    },
+    "model_scores": {
+        "0": {
+            "precision": 0.8812488720447572,
+            "recall": 0.2806644441889872,
+            "f1-score": 0.4257378264091721,
+            "support": 17398.0
+        },
+        "1": {
+            "precision": 0.11051883439943141,
+            "recall": 0.7026660641662901,
+            "f1-score": 0.190996745071547,
+            "support": 2213.0
+        },
+        "accuracy": 0.3282851460914793,
+        "macro avg": {
+            "precision": 0.49588385322209433,
+            "recall": 0.4916652541776386,
+            "f1-score": 0.30836728574035954,
+            "support": 19611.0
+        },
+        "weighted avg": {
+            "precision": 0.7942759704431506,
+            "recall": 0.3282851460914793,
+            "f1-score": 0.39924850852634286,
+            "support": 19611.0
+        }
+    },
+    "execution_time_seconds": 0.0
+}

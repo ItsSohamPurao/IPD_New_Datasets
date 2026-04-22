@@ -1,0 +1,4 @@
+algorithm,dataset,features_selected,features_discarded,total_features,rmse,r2,mae,execution_time_s
+Baseline,FIFA,87,0,87,0.037588,0.999969,0.029843,0.0
+Baseline,FIFA,87,0,87,0.037588,0.999969,0.029843,0.0
+Baseline,FIFA,87,0,87,0.898457,0.982092,0.360706,0.0
